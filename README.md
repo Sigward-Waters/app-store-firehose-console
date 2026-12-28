@@ -21,13 +21,15 @@ filter in the console is a URL parameter).
 
 `snapshot/index.html` is a static page over `snapshot/apps.json` (serve the folder with any
 static file server, for example `python3 -m http.server --directory snapshot`).
+The page is a poster-style console: the art (face, sun, planet, mountains, galaxy) is drawn
+in code on canvases, with no image files. The social thread about the project is in `docs/threads-post.md`.
 `snapshot/apps.json` is a 28 Dec 2026 snapshot of 53,005 apps.
 
 ## Known limits
 
 - Apple's sitemap has no dates, and apps with older IDs that released late can be missed when only the
   newest IDs are looked up.
-- Roughly one lookup in five returns nothing (likely not sold in the US storefront; unchecked).
+- Between 1 in 8 and 1 in 4 IDs return nothing, depending on the run (likely not sold in the US storefront; unchecked).
 - The "indie score" is a heuristic from publisher name, bundle ID, website, price and size.
   Most publishers score high, so it narrows a list only a little.
 - The "iPad Universal" filter in the console matches nearly every app (Apple lists iPad

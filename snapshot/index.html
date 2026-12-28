@@ -3,82 +3,138 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>App Store Firehose Snapshot</title>
+<title>App Store Firehose</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a field instrument readout, plain and exact, one dry joke allowed in the footer.
-   IDEA: an atlas plate of one month of App Store births, read off Apple's own sitemap.
-   PICTURE: day-by-day release histogram, each bar clickable to pin that day.
-   COLOUR and TYPE: deep sea ground, sky bars, pink for indie-high and selection; Hanken Grotesk 300 large + 400/600.
-   LAYOUT: three strips on one axis: plate (title + histogram), filter rail, result cards. */
-:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f50;--line:#1f4468;--ink:#ffffff;--mut:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a}
+/* VOICE: a night-printed engraving poster; deadly serious data, unserious about itself.
+   IDEA: one psychedelic etching cut into strips: a profile, a sun, three windows, a river; the numbers live in the black gaps.
+   PICTURE: canvas flow-field line work (face, sun, planet, mountains, galaxy) plus the release histogram as hatched gold bars.
+   COLOUR and TYPE: ink black ground, gold contour #f6d27a, ember orange, teal and violet windows; IM Fell English display, Hanken Grotesk text.
+   LAYOUT: portrait poster at every width (face column left, strips right), console and how-it-works below on the same black. */
+:root{color-scheme:dark;--bg:#04050a;--panel:#080b13;--line:#2a2618;--gold:#f6d27a;--amber:#e8923a;--ember:#d9542c;--sky:#8fd3ff;--leaf:#7fb685;--vio:#9a6fdc;--ink:#f4ecd8;--mut:#9fb0c4}
 *{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+a{color:var(--gold)}
+canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.hero{display:grid;grid-template-columns:clamp(112px,33%,460px) minmax(0,1fr);min-height:max(100svh,780px);position:relative;overflow:clip}
+.face{position:relative}
+.strips{display:grid;grid-template-rows:minmax(250px,1.4fr) minmax(108px,.8fr) auto minmax(108px,.8fr) auto minmax(108px,.8fr) minmax(180px,1fr);min-width:0}
+.top{overflow:clip;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(10px,2.5vw,36px) clamp(8px,2vh,26px) clamp(10px,2vw,30px)}
+.sun{position:absolute;right:3%;top:-16%;height:min(130%,640px);aspect-ratio:1;animation:spin 300s linear infinite}
+.sun canvas{border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top>*:not(.sun){position:relative;z-index:1;text-shadow:0 0 14px #000,0 0 3px #000,0 0 28px #000}
+h1{font:italic 400 clamp(34px,5.6vw,84px)/1 "IM Fell English",Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.lede{margin:0;max-width:52ch;color:#d8dfe9;font-size:clamp(14px,1.5vw,17px)}
+.lede b{color:var(--gold);font-weight:600}
+.band{position:relative}
+.gap{display:flex;flex-wrap:wrap;gap:6px clamp(14px,3vw,48px);padding:clamp(6px,1.2vh,14px) clamp(10px,2vw,30px);align-items:flex-end}
+.st strong{display:block;font:400 clamp(26px,4vw,52px)/1 "IM Fell English",serif;color:var(--gold)}
+.st span{font-size:13px;color:var(--mut)}
+.river{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 clamp(10px,2vw,30px) 14px}
+.river canvas{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 55%);mask-image:linear-gradient(to bottom,transparent,#000 55%);opacity:.6}
+.hist{position:relative;display:flex;align-items:flex-end;gap:2px;height:clamp(80px,14vh,150px)}
+.hist button{flex:1;min-width:0;height:100%;background:none;border:0;padding:0;display:flex;align-items:flex-end;cursor:pointer}
+.hist i{display:block;width:100%;background:repeating-linear-gradient(0deg,var(--gold) 0 1px,transparent 1px 3px);border-top:2px solid var(--gold)}
+.hist i.hi{background:repeating-linear-gradient(0deg,var(--amber) 0 1px,transparent 1px 3px);border-top-color:var(--ember)}
+.hist button:hover i,.hist button:focus-visible i{filter:brightness(1.4)}
+.hist button:focus-visible{outline:2px solid var(--sky)}
+.hist button.on i{background:var(--ink);border-top-color:#fff}
+.axis,.legend{text-shadow:0 0 6px #000,0 0 2px #000}
+.axis{position:relative;display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}
+.legend{position:relative;font-size:13px;color:var(--mut);margin:4px 0 0}
+.legend em{display:inline-block;width:10px;height:10px;margin:0 5px 0 10px;vertical-align:middle;border-top:2px solid}
+.band2{padding:clamp(28px,5vw,72px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-h1{font-weight:300;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
-.lede{color:var(--mut);max-width:70ch;margin:0}
-.lede b{color:var(--ink);font-weight:600}
-.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:22px 0 8px}
-.stat strong{display:block;font-size:28px;font-weight:300;line-height:1.1}
-.stat span{color:var(--mut);font-size:13px}
-.hist{display:flex;align-items:flex-end;gap:3px;height:180px;margin-top:18px;border-bottom:1px solid var(--line)}
-.hist button{flex:1;background:none;border:0;padding:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;min-width:0}
-.hist i{display:block;background:var(--sky);border-radius:3px 3px 0 0;opacity:.85}
-.hist i.hi{background:var(--pink)}
-.hist button:hover i,.hist button:focus-visible i{opacity:1;outline:2px solid #fff}
-.hist button.on i{background:#fff}
-.axis{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}
-.legend{font-size:13px;color:var(--mut);margin-top:6px}
-.legend em{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 12px;vertical-align:middle}
-.rail{background:var(--bg2);border-block:1px solid var(--line)}
+h2{font:italic 400 clamp(28px,3.6vw,46px)/1.05 "IM Fell English",serif;margin:0 0 18px;text-wrap:balance}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.step{border:1px solid var(--line);border-radius:14px;padding:18px;background:linear-gradient(180deg,#0a0d16,var(--bg));position:relative;overflow:hidden}
+.step::after{content:"";position:absolute;right:-40px;top:-40px;width:130px;height:130px;border-radius:50%;background:repeating-radial-gradient(circle,rgba(246,210,122,.5) 0 1px,transparent 1px 4px);opacity:.5}
+.step h3{font:italic 400 24px/1.1 "IM Fell English",serif;margin:0 0 8px;color:var(--gold)}
+.step p{margin:0;font-size:15px;color:#d3dbe6;position:relative;z-index:1}
+pre{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0;font:13px/1.6 ui-monospace,Menlo,monospace;color:#f3e6bf}
+.codebar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:20px 0 8px;flex-wrap:wrap}
+.rail{background:var(--panel);border-block:1px solid var(--line)}
 .filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 label.f span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
-input[type=text],input[type=number],select{width:100%;min-height:44px;font:16px "Hanken Grotesk",sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
-.checks{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;align-items:center}
+input[type=text],input[type=number],select{width:100%;min-height:44px;font:16px "Hanken Grotesk",sans-serif;background:var(--bg);color:var(--ink);border:1px solid #3a341f;border-radius:8px;padding:8px 10px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px}
 .checks label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
-.checks input{width:18px;height:18px;accent-color:var(--pink)}
+.checks input{width:18px;height:18px;accent-color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.btn{min-height:44px;padding:0 14px;font:600 14px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;cursor:pointer}
-.btn:hover{border-color:var(--sky)}
+.btn{min-height:44px;padding:0 14px;font:600 14px "Hanken Grotesk",sans-serif;color:var(--ink);background:var(--bg);border:1px solid #3a341f;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.btn:hover{border-color:var(--gold)}
 .chip{min-height:36px;font-size:13px;font-weight:400}
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
 .count{color:var(--mut)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.card a.t{color:var(--ink);font-weight:600;font-size:17px;text-decoration:none;line-height:1.25}
-.card a.t:hover{color:var(--sky)}
+.card{background:linear-gradient(180deg,#0a0d16,#06080e);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s}
+.card:hover{border-color:rgba(246,210,122,.6)}
+.card a.t{color:var(--ink);font:400 21px/1.15 "IM Fell English",serif;text-decoration:none}
+.card a.t:hover{color:var(--gold)}
 .dev{font-size:13px;color:var(--mut);overflow-wrap:anywhere}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
-.tag{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
-.tag.sc{color:var(--bg);background:var(--sky);border-color:var(--sky);font-weight:600}
-.tag.sc.hi{background:var(--pink);border-color:var(--pink)}
-.tag.bd{color:var(--sky)}
-.desc{font-size:14px;color:#d7e4f1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;margin:0}
+.tag{font-size:13px;padding:2px 8px;border-radius:6px;border:1px solid #2c2a22;color:var(--mut);white-space:nowrap}
+.tag.sc{color:#1a1204;background:var(--gold);border-color:var(--gold);font-weight:600}
+.tag.sc.hi{background:var(--amber);border-color:var(--amber)}
+.tag.nw{color:var(--ember);border-color:var(--ember)}
+.tag.bd{color:var(--sky);border-color:#1f3a50}
+.desc{font-size:14px;color:#d3dbe6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
 .foot .act{display:flex;gap:6px}
 .foot .btn{min-height:40px;padding:0 12px}
-.star.on{color:var(--pink);border-color:var(--pink)}
+.star.on{color:var(--gold);border-color:var(--gold)}
 .empty{color:var(--mut);padding:30px 0}
 .note{font-size:13px;color:var(--mut);max-width:80ch}
-#load{color:var(--mut)}
-@media(max-width:600px){.hist{height:120px;gap:2px}.stat strong{font-size:22px}}
-@media(prefers-reduced-motion:no-preference){.hist i{transition:height .3s}}
+footer{padding:36px max(5vw,16px) 56px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:600px){.st strong{font-size:23px}.st span{font-size:12px}.gap{gap:4px 14px}.sun{height:auto;width:66%;top:-3%;right:-5%}}
+@media(prefers-reduced-motion:reduce){.sun{animation:none}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<section class="band"><div class="wrap">
-  <h1>New App Store apps, ranked for one-person makers</h1>
-  <p class="lede"><b id="nApps">…</b> apps from Apple's new-app sitemap, looked up through the iTunes Lookup API (US storefront) and scored 0–100 for indie signals. <b id="nNew">…</b> are new in the latest pull (28 Dec 2026, covering releases from 7 Dec). Earlier pulls: 5 Dec (partial, 464 apps) and 7 Dec (3,561 apps, releases from 3 Dec). Descriptions are cut to 140 characters and the "Paid" and "Lean" badges are dropped to keep the file small. <span id="load">Loading data…</span></p>
-  <div class="stats" id="stats"></div>
-  <div class="hist" id="hist" aria-label="Releases per day; select a bar to pin that day"></div>
-  <div class="axis"><span id="ax0"></span><span id="ax1"></span></div>
-  <div class="legend">Releases per day. Bar colour:<em style="background:var(--sky)"></em>median indie score under 70<em style="background:var(--pink)"></em>70 or above. Select a bar to show only that day.</div>
+<header class="hero">
+  <div class="face"><canvas id="cFace" aria-hidden="true"></canvas></div>
+  <div class="strips">
+    <div class="top">
+      <div class="sun"><canvas id="cSun" aria-hidden="true"></canvas></div>
+      <h1>App Store Firehose</h1>
+      <p class="lede">Every new iOS app, read straight from Apple's own sitemap and ranked for one-person makers. <b id="nApps">…</b> apps in this snapshot, <b id="nNew">…</b> from the latest pull. <span id="load">Loading data…</span></p>
+    </div>
+    <div class="band"><canvas id="cPlanet" aria-hidden="true"></canvas></div>
+    <div class="gap"><div class="st"><strong id="sApps">–</strong><span>apps looked up</span></div><div class="st"><strong id="sPaid">–</strong><span>paid upfront</span></div></div>
+    <div class="band"><canvas id="cMount" aria-hidden="true"></canvas></div>
+    <div class="gap"><div class="st"><strong id="sSolo">–</strong><span>person-name publishers</span></div><div class="st"><strong id="sHi">–</strong><span>indie score 70+</span></div></div>
+    <div class="band"><canvas id="cGal" aria-hidden="true"></canvas></div>
+    <div class="river"><canvas id="cRiver" aria-hidden="true"></canvas>
+      <div class="hist" id="hist" aria-label="Releases per day; select a bar to pin that day"></div>
+      <div class="axis"><span id="ax0"></span><span id="ax1"></span></div>
+      <p class="legend">Apps released per day<em style="border-color:var(--gold)"></em>median indie score under 70<em style="border-color:var(--ember)"></em>70 or above. Select a bar to pin a day.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band2"><div class="wrap">
+  <h2>How it works, and how to build the same thing</h2>
+  <div class="steps">
+    <div class="step"><h3>Sitemap</h3><p>Apple publishes a new-app sitemap: about 900 compressed files and roughly 176,000 app IDs on 28 Dec 2026, with no dates in it. All files are read in parallel in about two minutes.</p></div>
+    <div class="step"><h3>Lookup</h3><p>IDs go newest first to the free iTunes Lookup API, 100 at a time, about 1,200 apps a minute. Some IDs return nothing, probably because they are not sold in the US store.</p></div>
+    <div class="step"><h3>Score</h3><p>A 0–100 heuristic: personal-name publisher, indie-style bundle ID, own website, paid upfront, small download. Keyword-stuffed titles and slop words lose points. A hint, not proof.</p></div>
+    <div class="step"><h3>Filter and feed</h3><p>SQLite holds everything. Every console filter is a URL parameter, so any filtered view doubles as an RSS feed. Python standard library only, nothing to install.</p></div>
+  </div>
+  <div class="codebar"><span class="note" style="margin:0">Clone, scan, look up, view:</span><button class="btn" id="copyCode">Copy commands</button></div>
+<pre id="code">git clone https://github.com/Sigward-Waters/app-store-firehose-console
+cd app-store-firehose-console
+python3 tools/scan_all.py              # every unseen app ID
+python3 tools/enrich_newest.py 5000    # look up the 5,000 newest
+python3 appstore_firehose.py           # console at http://127.0.0.1:8787</pre>
+  <p class="note" style="margin-top:12px">Repository: <a href="https://github.com/Sigward-Waters/app-store-firehose-console" target="_blank" rel="noopener">github.com/Sigward-Waters/app-store-firehose-console</a></p>
 </div></section>
 
-<section class="band rail"><div class="wrap">
+<section class="band2 rail"><div class="wrap">
+  <h2>The console</h2>
   <div class="filters">
     <label class="f"><span>Include words (all must match)</span><input type="text" id="q" placeholder="synth tracker midi"></label>
     <label class="f"><span>Exclude words (comma-separated)</span><input type="text" id="ex" value="casino, slots, loan, vpn, ai girlfriend, cleaner">
@@ -112,16 +168,99 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
   </div>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band2"><div class="wrap">
   <div class="bar"><span class="count" id="count"></span>
     <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="copy">Copy list as text</button><button class="btn" id="reset">Reset filters</button></span></div>
   <div class="grid" id="grid"></div>
-  <p class="note" style="margin-top:28px">"Released within" counts back from the newest release in the snapshot in the data, not from today. Stars and hides stay in this browser only. Icons and screenshots are not shown because this page cannot load remote images; each title opens the App Store listing. Indie score is a heuristic from publisher name, bundle ID, website, price and size; a high score is a hint, not proof of a solo developer. The scorer is confident; it has also never met any of these people.</p>
+  <p class="note" style="margin-top:28px">Snapshot of 28 Dec 2026. "Released within" counts back from the newest release in the data, not from today. Stars and hides stay in this browser only. Icons and screenshots are not shown; each title opens the App Store listing. Descriptions are cut to 140 characters. The indie score is a heuristic from publisher name, bundle ID, website, price and size, and most publishers score high, so it narrows a list only a little. The scorer is confident; it has also never met any of these people.</p>
 </div></section>
+<footer>Built in public. Data: Apple's new-app sitemap and the iTunes Lookup API, US storefront. Art: drawn in code on a canvas, no images.</footer>
 
 <script>
 {
-const $=id=>document.getElementById(id);
+/* ---------- art: flow-field engraving ---------- */
+const TAU=Math.PI*2;
+const HH=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5453;return n-Math.floor(n)};
+const sm=t=>t*t*(3-2*t);
+const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=sm(x-xi),yf=sm(y-yi),a=HH(xi,yi),b=HH(xi+1,yi),c=HH(xi,yi+1),d=HH(xi+1,yi+1);return a+(b-a)*xf+(c-a)*yf+(a-b-c+d)*xf*yf};
+const fbm=(x,y)=>vn(x,y)*.6+vn(x*2.1,y*2.1)*.3+vn(x*4.3,y*4.3)*.1;
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hex(a),B=hex(b);return`rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`};
+function setup(c){const d=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;c.width=Math.max(1,Math.round(w*d));c.height=Math.max(1,Math.round(h*d));const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return[x,w,h]}
+function flow(x,w,h,o){
+  const{sp=5,len=24,sc=.012,tw=2,cols,wd=.9,step=2.2,mask,ox=0,oy=0,seed=1,y0=0,y1=h}=o,R=rng(seed),P=cols.map(()=>new Path2D());
+  for(let y=y0;y<y1;y+=sp)for(let X=0;X<w;X+=sp){
+    let px=X+R()*sp,py=y+R()*sp;if(mask&&!mask(px,py))continue;
+    const k=Math.min(cols.length-1,Math.max(0,Math.floor((fbm(px*sc*.6+9+ox,py*sc*.6+oy)-.3)/.4*cols.length))),p=P[k];p.moveTo(px,py);
+    for(let i=0;i<len;i++){const a=fbm(px*sc+ox,py*sc+oy)*TAU*tw;px+=Math.cos(a)*step;py+=Math.sin(a)*step;p.lineTo(px,py)}}
+  x.lineWidth=wd;x.lineCap='round';cols.forEach((c,i)=>{x.strokeStyle=c;x.stroke(P[i])});
+}
+function rings(x,cx,cy,rx,ry,rot,gap,colFn,seed,lw=1.1){
+  const R=rng(seed);x.lineWidth=lw;x.lineCap='round';
+  for(let r=2;r<rx;r+=gap){const t=r/rx,m=Math.max(8,Math.floor(r*TAU/16));x.strokeStyle=colFn(t);x.beginPath();
+    for(let i=0;i<m;i++){const a0=i/m*TAU+R()*.05,a1=a0+TAU/m*(.55+R()*.35),j=(R()-.5)*.9;
+      for(let a=a0;a<=a1;a+=.06){const px=Math.cos(a)*(r+j),py=Math.sin(a)*(r+j)*ry/rx,X=cx+px*Math.cos(rot)-py*Math.sin(rot),Y=cy+px*Math.sin(rot)+py*Math.cos(rot);a===a0?x.moveTo(X,Y):x.lineTo(X,Y)}}
+    x.stroke()}
+}
+function dots(x,cx,cy,r0,r1,n,cols,seed,k=1){const R=rng(seed);for(let i=0;i<n;i++){const a=R()*TAU,d=r0+(r1-r0)*Math.pow(R(),1.8*k);x.fillStyle=cols[Math.floor(R()*cols.length)];x.globalAlpha=.35+R()*.65;x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,.5+R()*R()*2.4,0,TAU);x.fill()}x.globalAlpha=1}
+function catmull(p,n=10){const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(let t=0;t<n;t++){const u=t/n,u2=u*u,u3=u2*u;o.push([.5*((2*b[0])+(-a[0]+c[0])*u+(2*a[0]-5*b[0]+4*c[0]-d[0])*u2+(-a[0]+3*b[0]-3*c[0]+d[0])*u3),.5*((2*b[1])+(-a[1]+c[1])*u+(2*a[1]-5*b[1]+4*c[1]-d[1])*u2+(-a[1]+3*b[1]-3*c[1]+d[1])*u3)])}}o.push(p[p.length-1]);return o}
+
+function paintFace(){
+  const[x,W,h]=setup($('cFace')),w=Math.max(W,h*.34),ox=W-w;
+  const E=catmull([[.9,.17],[.88,.28],[.8,.38],[.73,.46],[.76,.51],[.71,.57],[.63,.65],[.42,.735],[.48,.77],[.67,.79],[.64,.83],[.58,.87],[.63,.9],[.6,.95],[.44,1.02]].map(p=>[ox+p[0]*w,p[1]*h]),9);
+  const poly=[[ox-4,.1*h],[ox+.3*w,.04*h],[ox+.62*w,.07*h],...E,[ox-4,1.02*h]],P=new Path2D();poly.forEach((p,i)=>i?P.lineTo(p[0],p[1]):P.moveTo(p[0],p[1]));P.closePath();
+  const near=(px,py)=>{for(let i=0;i<E.length;i+=2){const dx=E[i][0]-px,dy=E[i][1]-py;if(dx*dx+dy*dy<430)return true}return false};
+  x.save();x.clip(P);x.fillStyle='#050912';x.fillRect(0,0,W,h);
+  flow(x,W,h,{cols:['#a8dcf4','#4d8dc0','#2b5f94','#16365f','#0e2548'],sp:4.4,len:28,sc:.011,tw:2.3,seed:11,wd:.95});
+  flow(x,W,h,{cols:['#f6d27a','#e7a94a','#fbe9b0'],sp:3.2,len:20,sc:.02,tw:1.5,seed:12,mask:near,wd:1.1});
+  flow(x,W,h*.22,{cols:['#f6d27a','#4d8dc0','#e8923a','#16365f'],sp:4.2,len:30,sc:.018,tw:3.4,seed:13,wd:1});
+  const ey=.405*h,eh=.03*h,eg=E.reduce((b,p)=>Math.abs(p[1]-ey)<Math.abs(b[1]-ey)?p:b),ew=Math.min(.34*w,(eg[0]-12)*.8),ex=eg[0]-ew*.62;
+  x.fillStyle='#03050a';x.beginPath();x.ellipse(ex,ey,ew*.6,eh*1.7,-.04,0,TAU);x.fill();
+  x.save();x.beginPath();x.moveTo(ex-ew/2,ey);x.quadraticCurveTo(ex,ey-eh*1.6,ex+ew/2,ey);x.quadraticCurveTo(ex,ey+eh*1.5,ex-ew/2,ey);x.clip();
+  x.fillStyle='#e7a94a';x.fillRect(ex-ew,ey-eh*2,ew*2,eh*4);rings(x,ex,ey+eh*.4,ew*.5,eh*1.6,0,2.4,t=>mix('#fff1b8','#c97a2a',t),14,.9);x.restore();
+  x.strokeStyle='#f6d27a';x.lineWidth=1.4;x.beginPath();x.moveTo(ex-ew/2,ey);x.quadraticCurveTo(ex,ey-eh*1.6,ex+ew/2,ey);x.quadraticCurveTo(ex,ey+eh*1.5,ex-ew/2,ey);x.stroke();
+  x.restore();
+  x.save();x.shadowColor='#f6b84a';x.shadowBlur=14;x.strokeStyle='#f6d27a';x.lineWidth=3;x.lineJoin='round';x.beginPath();E.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.restore();
+  const R=rng(15);for(let i=0;i<340;i++){const px=ox+(.3+R()*.7)*w,py=R()*.26*h,d=Math.hypot(px-(ox+.9*w),py-.17*h)/w;if(R()>Math.exp(-d*2.2))continue;x.fillStyle=R()>.3?'#f6d27a':'#e8923a';x.globalAlpha=.4+R()*.6;x.beginPath();x.arc(px,py,.6+R()*R()*3.2,0,TAU);x.fill()}x.globalAlpha=1;
+}
+function paintSun(){
+  const[x,w,h]=setup($('cSun')),cx=w/2,cy=h/2,Rr=w*.36;
+  const g=x.createRadialGradient(cx,cy,0,cx,cy,w/2);g.addColorStop(0,'rgba(232,146,58,.28)');g.addColorStop(.7,'rgba(217,84,44,.12)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+  rings(x,cx,cy,Rr,Rr,0,3.1,t=>t<.5?mix('#ffe9a8','#f0a64c',t*2):mix('#f0a64c','#c9452a',(t-.5)*2),21,1.2);
+  dots(x,cx,cy,Rr,Rr*1.38,1500,['#e8923a','#d9542c','#f6d27a'],22);
+}
+function band(id,type,seed){
+  const[x,w,h]=setup($(id)),amp=h*.1,top=i=>h*.08+amp*(fbm(i*.011+seed,3)-.5)*2,bot=i=>h*.92+amp*(fbm(i*.011+seed,9)-.5)*2,p=new Path2D();
+  p.moveTo(0,top(0));for(let i=4;i<=w;i+=4)p.lineTo(i,top(i));for(let i=w;i>=0;i-=4)p.lineTo(i,bot(i));p.closePath();
+  x.save();x.clip(p);x.fillStyle='#05070c';x.fillRect(0,0,w,h);
+  const cx=w*.56,cy=h*.52;
+  if(type==='planet'){
+    flow(x,w,h,{cols:['#e0f1f8','#9cc3d6','#5d8fb3','#2a4f78','#0f2442'],sp:4,len:26,sc:.016,tw:2.6,seed});
+    x.save();x.beginPath();x.arc(cx,cy,h*.42,0,TAU);x.clip();x.fillStyle='#0c2547';x.fillRect(0,0,w,h);
+    flow(x,w,h,{cols:['#5aa0d8','#2f6fb0','#173a66','#8cc4ea'],sp:3,len:22,sc:.03,tw:1.5,seed:seed+1,ox:40});x.restore();
+    x.strokeStyle='#04060b';x.lineWidth=3;x.beginPath();x.arc(cx,cy,h*.42,0,TAU);x.stroke();x.strokeStyle='rgba(143,211,255,.7)';x.lineWidth=1;x.stroke();
+  }else if(type==='mount'){
+    flow(x,w,h,{cols:['#cbd89a','#7fb685','#4f8a5e','#d89a54','#2f5a43'],sp:4,len:26,sc:.02,tw:3.1,seed});
+    const g=x.createRadialGradient(cx,cy,0,cx,cy,h*.62);g.addColorStop(0,'rgba(255,200,110,.55)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+    x.fillStyle='#05070c';x.beginPath();x.arc(cx,cy,h*.44,0,TAU);x.fill();rings(x,cx,cy,h*.41,h*.41,0,2.8,t=>mix('#ffe9a8','#e8923a',t),seed+2,1.1);
+  }else{
+    flow(x,w,h,{cols:['#b48be8','#8b5fd0','#e0b0f0','#4b2d86','#f4d8f8'],sp:4,len:28,sc:.014,tw:1.8,seed});
+    x.fillStyle='rgba(8,4,20,.82)';x.beginPath();x.ellipse(cx,cy,w*.255,h*.39,-.08,0,TAU);x.fill();
+    rings(x,cx,cy,w*.26,h*.4,-.08,2.3,t=>t<.5?mix('#ffffff','#f0a8e0',t*2):mix('#f0a8e0','#7a4fc8',(t-.5)*2),seed+3,1.25);
+  }
+  x.restore();
+  x.strokeStyle='rgba(246,210,122,.75)';x.lineWidth=1.3;x.beginPath();for(let i=0;i<=w;i+=4)i?x.lineTo(i,top(i)):x.moveTo(0,top(0));x.stroke();x.beginPath();for(let i=0;i<=w;i+=4)i?x.lineTo(i,bot(i)):x.moveTo(0,bot(0));x.stroke();
+}
+function paintRiver(){const[x,w,h]=setup($('cRiver'));flow(x,w,h,{cols:['#f6d27a','#e7a94a','#4d8dc0','#2b5f94','#16365f'],sp:4.6,len:30,sc:.008,tw:1.4,seed:31,wd:1})}
+let pw=0,ph=0,pt;
+function paint(){$('cFace').clientWidth&&(paintFace(),paintSun(),band('cPlanet','planet',5),band('cMount','mount',17),band('cGal','gal',29),paintRiver())}
+const hero=document.querySelector('.hero');
+new ResizeObserver(()=>{const w=hero.clientWidth,h=hero.clientHeight;if(w===pw&&Math.abs(h-ph)<40)return;pw=w;ph=h;clearTimeout(pt);pt=setTimeout(paint,150)}).observe(hero);
+paint();
+
+/* ---------- data and console ---------- */
+function $(id){return document.getElementById(id)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let APPS=[],pinDay='',flags={};
 try{flags=JSON.parse(localStorage.getItem('fh_flags')||'{}')}catch(e){flags={}}
@@ -134,18 +273,16 @@ function loadUI(){let o;try{o=JSON.parse(localStorage.getItem('fh_ui')||'null')}
 const TODAY='2026-12-28';
 const day=s=>(s||'').slice(0,10);
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:0};
+const fmt=n=>n.toLocaleString('en-US');
 
 function renderPlate(){
   const by={};APPS.forEach(a=>{const d=day(a.rd);(by[d]=by[d]||[]).push(a.s)});
-  const days=Object.keys(by).filter(d=>d<=TODAY).sort();
-  const max=Math.max(...days.map(d=>by[d].length));
+  const days=Object.keys(by).filter(d=>d<=TODAY).sort(),max=Math.max(...days.map(d=>by[d].length));
   $('hist').innerHTML=days.map(d=>{const n=by[d].length,m=median(by[d]);
     return `<button data-d="${d}" class="${d===pinDay?'on':''}" title="${d}: ${n} apps, median indie ${m}" aria-label="${d}, ${n} apps"><i class="${m>=70?'hi':''}" style="height:${Math.max(2,n/max*100)}%"></i></button>`}).join('');
   $('ax0').textContent=days[0]||'';$('ax1').textContent=days[days.length-1]||'';
-  const paid=APPS.filter(a=>a.p>0).length,solo=APPS.filter(a=>a.solo).length,hi=APPS.filter(a=>a.s>=70).length;
-  const future=APPS.filter(a=>day(a.rd)>TODAY).length;
-  $('stats').innerHTML=[[APPS.length,'apps enriched'],[paid,'paid upfront'],[solo,'person-name publishers'],[hi,'indie score 70+'],[future,'dated in the future (pre-order)']]
-    .map(([n,l])=>`<div class="stat"><strong>${n}</strong><span>${l}</span></div>`).join('');
+  $('sApps').textContent=fmt(APPS.length);$('sPaid').textContent=fmt(APPS.filter(a=>a.p>0).length);
+  $('sSolo').textContent=fmt(APPS.filter(a=>a.solo).length);$('sHi').textContent=fmt(APPS.filter(a=>a.s>=70).length);
 }
 
 function filtered(){
@@ -158,9 +295,8 @@ function filtered(){
   let r=APPS.filter(a=>{
     const f=flags[a.id]||{};
     if(!showDis&&f.hide)return false;
-    const hay2=a.h;
-    if(q.some(t=>!hay2.includes(t)&&!a.bl.includes(t)))return false;
-    if(ex.some(t=>hay2.includes(t)))return false;
+    if(q.some(t=>!a.h.includes(t)&&!a.bl.includes(t)))return false;
+    if(ex.some(t=>a.h.includes(t)))return false;
     if(cat&&a.g!==cat)return false;
     if(pm==='free'&&a.p>0)return false;if(pm==='paid'&&!(a.p>0))return false;if(pm==='p5'&&!(a.p>0&&a.p<=5))return false;
     if(a.s<min)return false;
@@ -170,9 +306,8 @@ function filtered(){
     if(plat==='ipad'&&!a.ipad)return false;if(plat==='mac'&&!a.mac)return false;
     if(newonly&&!a.nw)return false;if(solo&&!a.solo)return false;if(site&&!a.site)return false;if(star&&!f.star)return false;
     return true});
-  const s=$('sort').value;
   const cmp={indie:(x,y)=>y.s-x.s||y.rd.localeCompare(x.rd),rel:(x,y)=>y.rd.localeCompare(x.rd)||y.id-x.id,
-    size:(x,y)=>(x.sz||1e15)-(y.sz||1e15),rate:(x,y)=>y.rt-x.rt||y.rc-x.rc}[s];
+    size:(x,y)=>(x.sz||1e15)-(y.sz||1e15),rate:(x,y)=>y.rt-x.rt||y.rc-x.rc}[$('sort').value];
   return r.sort(cmp);
 }
 
@@ -181,11 +316,11 @@ function card(a){
   return `<article class="card">
     <div><a class="t" href="${esc(a.u)}" target="_blank" rel="noopener">${esc(a.n)}</a>
     <div class="dev">${esc(a.a)} · ${esc(a.b)}</div></div>
-    <div class="tags"><span class="tag sc ${a.s>=70?'hi':''}">Indie ${a.s}</span>${a.nw?'<span class="tag" style="color:var(--pink);border-color:var(--pink)">New</span>':''}<span class="tag">${esc(a.fp)}</span><span class="tag">${esc(a.g)}</span>${mbs?`<span class="tag">${mbs}</span>`:''}${a.rc?`<span class="tag">★ ${(+a.rt).toFixed(1)} (${+a.rc})</span>`:''}
+    <div class="tags"><span class="tag sc ${a.s>=70?'hi':''}">Indie ${a.s}</span>${a.nw?'<span class="tag nw">New</span>':''}<span class="tag">${esc(a.fp)}</span><span class="tag">${esc(a.g)}</span>${mbs?`<span class="tag">${mbs}</span>`:''}${a.rc?`<span class="tag">★ ${(+a.rt).toFixed(1)} (${+a.rc})</span>`:''}
     ${a.bd.map(b=>`<span class="tag bd">${esc(b)}</span>`).join('')}</div>
     <p class="desc">${esc(a.d)}</p>
     <div class="foot"><span>${esc(day(a.rd))} · id ${+a.id}</span><span class="act">
-      ${a.site?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(a.site)}" target="_blank" rel="noopener">Site</a>`:''}
+      ${a.site?`<a class="btn" href="${esc(a.site)}" target="_blank" rel="noopener">Site</a>`:''}
       <button class="btn star ${f.star?'on':''}" data-star="${+a.id}" aria-label="Star">★</button>
       <button class="btn" data-hide="${+a.id}" aria-label="${f.hide?'Unhide':'Hide'}">${f.hide?'Unhide':'Hide'}</button></span></div>
   </article>`;
@@ -193,9 +328,8 @@ function card(a){
 
 let LAST=[];
 function render(){
-  saveUI();
-  LAST=filtered();
-  $('count').textContent=`${LAST.length} of ${APPS.length} apps match${pinDay?' · pinned to '+pinDay:''}`;
+  saveUI();LAST=filtered();
+  $('count').textContent=`${fmt(LAST.length)} of ${fmt(APPS.length)} apps match${pinDay?' · pinned to '+pinDay:''}`;
   const shown=LAST.slice(0,200);
   $('grid').innerHTML=shown.length?shown.map(card).join('')+(LAST.length>200?`<p class="empty">Showing the first 200 of the matches (the page holds tens of thousands). Tighten filters to see the rest.</p>`:''):'<p class="empty">No apps match. Loosen a filter or clear the excluded words.</p>';
   document.querySelectorAll('#hist button').forEach(b=>b.classList.toggle('on',b.dataset.d===pinDay));
@@ -210,23 +344,22 @@ $('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('grid').addEventListener('click',e=>{const s=e.target.closest('[data-star]'),h=e.target.closest('[data-hide]');
   if(s){const id=s.dataset.star;flags[id]={...flags[id],star:!(flags[id]||{}).star};saveFlags();render()}
   if(h){const id=h.dataset.hide;flags[id]={...flags[id],hide:!(flags[id]||{}).hide};saveFlags();render()}});
-$('copy').addEventListener('click',async()=>{
-  const txt=LAST.map(a=>`${a.n} (${a.fp}) — ${a.a} — indie ${a.s} — ${day(a.rd)} — ${a.u}`).join('\n');
-  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied '+LAST.length}catch(e){$('copy').textContent='Copy blocked'}
-  setTimeout(()=>$('copy').textContent='Copy list as text',2000)});
+const copyTxt=async(btn,txt,label,done)=>{try{await navigator.clipboard.writeText(txt);btn.textContent=done}catch(e){btn.textContent='Copy blocked'}setTimeout(()=>btn.textContent=label,2000)};
+$('copy').addEventListener('click',()=>copyTxt($('copy'),LAST.map(a=>`${a.n} (${a.fp}) — ${a.a} — indie ${a.s} — ${day(a.rd)} — ${a.u}`).join('\n'),'Copy list as text','Copied '+LAST.length));
+$('copyCode').addEventListener('click',()=>copyTxt($('copyCode'),$('code').textContent,'Copy commands','Copied'));
 
 fetch('apps.json').then(async r=>{
   const rd=r.body.getReader(),parts=[];let got=0;
-  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent='Loading data… '+(got/1048576).toFixed(1)+' MB'}
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('load').textContent='Loading data… '+(got/1048576).toFixed(1)+' MB'}
   const buf=new Uint8Array(got);let o=0;for(const x of parts){buf.set(x,o);o+=x.length}
   return new TextDecoder().decode(buf)}).then(tx=>{
   const D=JSON.parse(tx);
   APPS=D.r.map(x=>({id:x[0],n:x[1],a:x[2],b:x[3],g:D.g[x[4]],p:x[5],fp:x[6],rd:x[7],sz:x[8],s:x[9],bd:x[10].map(i=>D.b[i]),
     solo:x[11]&1,ipad:(x[11]>>1)&1,mac:(x[11]>>2)&1,nw:(x[11]>>3)&1,site:x[12],rt:x[13],rc:x[14],d:x[15],
     u:'https://apps.apple.com/us/app/id'+x[0],h:(x[1]+' '+x[2]+' '+x[15]).toLowerCase(),bl:x[3].toLowerCase()}));
-  $('nApps').textContent=APPS.length.toLocaleString();$('nNew').textContent=APPS.filter(a=>a.nw).length.toLocaleString();$('load').textContent='';
+  $('nApps').textContent=fmt(APPS.length);$('nNew').textContent=fmt(APPS.filter(a=>a.nw).length);$('load').textContent='';
   const cats={};APPS.forEach(a=>cats[a.g]=(cats[a.g]||0)+1);
-  $('cat').innerHTML='<option value="">All categories</option>'+Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="${esc(c)}">${esc(c)} (${n.toLocaleString()})</option>`).join('');
+  $('cat').innerHTML='<option value="">All categories</option>'+Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<option value="${esc(c)}">${esc(c)} (${fmt(n)})</option>`).join('');
   loadUI();renderPlate();render();
 }).catch(e=>{$('load').textContent='Data failed to load: '+e.message});
 }
