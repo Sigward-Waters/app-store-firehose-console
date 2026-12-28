@@ -1,0 +1,5 @@
+# Generated data: the SQLite database is hundreds of MB. Rebuild with the scripts.
+*.db
+*.db-shm
+*.db-wal
+__pycache__/
