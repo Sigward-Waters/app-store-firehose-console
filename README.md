@@ -22,7 +22,8 @@ filter in the console is a URL parameter).
 `snapshot/index.html` is a static page over `snapshot/apps.json` (serve the folder with any
 static file server, for example `python3 -m http.server --directory snapshot`).
 The page is a poster-style console: the art (face, sun, planet, mountains, galaxy) is drawn
-in code on canvases, with no image files. The social thread about the project is in `docs/threads-post.md`.
+in code on canvases, with no image files. The story of how the project came about, in plain words, is `docs/the-story.md`;
+the social thread about it is `docs/threads-post.md`.
 `snapshot/apps.json` is a 28 Dec 2026 snapshot of 53,005 apps.
 
 ## Known limits
